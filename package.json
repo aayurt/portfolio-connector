@@ -1,0 +1,42 @@
+{
+  "name": "portfolio-admin-connector",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^15.2.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "lexical": "^0.45.0",
+    "@lexical/react": "^0.45.0",
+    "@lexical/code": "^0.45.0",
+    "@lexical/link": "^0.45.0",
+    "@lexical/list": "^0.45.0",
+    "@lexical/markdown": "^0.45.0",
+    "@lexical/rich-text": "^0.45.0",
+    "@lexical/table": "^0.45.0",
+    "@lexical/utils": "^0.45.0",
+    "@lexical/html": "^0.45.0",
+    "@lexical/history": "^0.45.0",
+    "@lexical/selection": "^0.45.0",
+    "@lexical/clipboard": "^0.45.0",
+    "lucide-react": "^0.487.0",
+    "zustand": "^5.0.4",
+    "sonner": "^2.0.3",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.1",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "typescript": "^5.8.3",
+    "tailwindcss": "^4.1.4",
+    "postcss": "^8.5.3",
+    "@tailwindcss/postcss": "^4.1.4"
+  }
+}
