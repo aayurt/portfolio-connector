@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { useAuthStore } from "@/lib/store";
 import { toast } from "sonner";
 import { Upload, Trash2, Copy, FileImage } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { Media } from "@/lib/types";
 
 export default function MediaPage() {
@@ -76,7 +78,7 @@ export default function MediaPage() {
     return (
       <div className="grid grid-cols-3 lg:grid-cols-4 gap-4">
         {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="aspect-square rounded-xl bg-card border border-border animate-pulse" />
+          <Skeleton key={i} className="aspect-square rounded-xl" />
         ))}
       </div>
     );
@@ -87,34 +89,36 @@ export default function MediaPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-lg font-semibold">Media Library</h1>
-          <p className="text-sm text-text-muted">{media.length} files</p>
+          <p className="text-sm text-muted-foreground">{media.length} files</p>
         </div>
 
-        <label className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent text-white text-sm hover:bg-accent-hover transition-colors cursor-pointer">
-          <Upload size={16} />
+        <Button disabled={uploading} onClick={() => fileRef.current?.click()}>
+          <Upload size={16} className="mr-2" />
           {uploading ? "Uploading..." : "Upload"}
-          <input
-            ref={fileRef}
-            type="file"
-            className="hidden"
-            onChange={handleUpload}
-            accept="image/*,video/*,application/pdf"
-          />
-        </label>
+        </Button>
+        <input
+          ref={fileRef}
+          type="file"
+          className="hidden"
+          onChange={handleUpload}
+          accept="image/*,video/*,application/pdf"
+        />
       </div>
 
       {media.length === 0 ? (
-        <div className="p-8 text-center text-text-muted text-sm rounded-xl bg-card border border-border">
-          No media files yet.
-        </div>
+        <Card>
+          <CardContent className="p-8 text-center text-sm text-muted-foreground">
+            No media files yet.
+          </CardContent>
+        </Card>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {media.map((item) => (
-            <div
+            <Card
               key={item.id}
-              className="group relative rounded-xl bg-card border border-border overflow-hidden hover:border-accent/30 transition-colors"
+              className="group overflow-hidden hover:border-primary/30 transition-colors"
             >
-              <div className="aspect-square bg-input flex items-center justify-center overflow-hidden">
+              <div className="aspect-square bg-muted flex items-center justify-center overflow-hidden">
                 {item.mimeType?.startsWith("image/") ? (
                   <img
                     src={getFileUrl(item)}
@@ -122,35 +126,36 @@ export default function MediaPage() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <FileImage size={32} className="text-text-muted" />
+                  <FileImage size={32} className="text-muted-foreground" />
                 )}
               </div>
 
-              <div className="p-2">
-                <p className="text-xs truncate text-text-muted">
+              <CardContent className="p-2 flex items-center justify-between gap-1">
+                <p className="text-xs truncate text-muted-foreground flex-1 min-w-0">
                   {item.filename || `Media ${item.id}`}
                 </p>
-              </div>
-
-              <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                {item.filename && (
-                  <button
-                    onClick={() => copyUrl(item.filename!)}
-                    className="p-1.5 rounded-lg bg-sidebar/90 border border-border text-text-muted hover:text-text transition-colors"
-                    title="Copy URL"
+                <div className="flex gap-0.5 shrink-0">
+                  {item.filename && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6"
+                      onClick={() => copyUrl(item.filename!)}
+                    >
+                      <Copy size={11} />
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6 hover:text-destructive"
+                    onClick={() => handleDelete(item.id)}
                   >
-                    <Copy size={12} />
-                  </button>
-                )}
-                <button
-                  onClick={() => handleDelete(item.id)}
-                  className="p-1.5 rounded-lg bg-sidebar/90 border border-border text-text-muted hover:text-red-400 transition-colors"
-                  title="Delete"
-                >
-                  <Trash2 size={12} />
-                </button>
-              </div>
-            </div>
+                    <Trash2 size={11} />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}

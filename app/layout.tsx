@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
@@ -11,14 +12,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="antialiased">
-        <AuthProvider>
-          <div className="flex min-h-screen">
-            <Sidebar />
-            <main className="flex-1 lg:ml-60 p-6 pt-16 lg:pt-6">{children}</main>
-          </div>
-        </AuthProvider>
+    <html lang="en" className="dark">
+      <body>
+        <TooltipProvider>
+          <AuthProvider>
+            <div className="flex min-h-screen">
+              <Sidebar />
+              <main className="flex-1 lg:ml-60 p-6 pt-16 lg:pt-6">{children}</main>
+            </div>
+          </AuthProvider>
+        </TooltipProvider>
         <Toaster
           position="bottom-right"
           toastOptions={{

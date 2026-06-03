@@ -2,6 +2,7 @@
 
 import { useAuthStore } from "@/lib/store";
 import { useRouter, usePathname } from "next/navigation";
+import { useState } from "react";
 import {
   LayoutDashboard,
   FileText,
@@ -10,10 +11,11 @@ import {
   Building2,
   LogOut,
   Menu,
-  X,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Separator } from "@/components/ui/separator";
+import Link from "next/link";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -36,80 +38,83 @@ export function Sidebar() {
     router.push("/login");
   };
 
-  return (
-    <>
-      <button
-        onClick={() => setMobileOpen(true)}
-        className="fixed top-3 left-3 z-50 p-2 rounded-lg bg-sidebar border border-border lg:hidden"
+  const NavLink = ({
+    href,
+    icon: Icon,
+    label,
+  }: {
+    href: string
+    icon: React.ComponentType<{ size?: number }>
+    label: string
+  }) => {
+    const isActive = pathname === href || pathname.startsWith(href + "/");
+    return (
+      <Link
+        href={href}
+        onClick={() => setMobileOpen(false)}
+        className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
+          isActive
+            ? "bg-secondary text-secondary-foreground"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+        }`}
       >
-        <Menu size={20} />
-      </button>
+        <Icon size={18} />
+        {label}
+      </Link>
+    );
+  };
 
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={() => setMobileOpen(false)}
-        />
+  const NavContent = () => (
+    <>
+      <div className="flex h-14 items-center px-4 border-b border-border">
+        <span className="font-semibold text-sm">Admin Connector</span>
+      </div>
+
+      {selectedTenant && (
+        <div className="px-4 py-2 border-b border-border">
+          <span className="text-xs text-muted-foreground">
+            Tenant:{" "}
+            <span className="text-foreground font-medium">{selectedTenant.name}</span>
+          </span>
+        </div>
       )}
 
-      <aside
-        className={cn(
-          "fixed inset-y-0 left-0 z-40 w-60 bg-sidebar border-r border-border flex flex-col transition-transform duration-200",
-          mobileOpen ? "translate-x-0" : "-translate-x-full",
-          "lg:translate-x-0"
-        )}
-      >
-        <div className="flex items-center justify-between px-4 h-14 border-b border-border">
-          <span className="font-semibold text-sm">Admin Connector</span>
-          <button
-            onClick={() => setMobileOpen(false)}
-            className="p-1 rounded lg:hidden hover:bg-input"
-          >
-            <X size={16} />
-          </button>
-        </div>
+      <nav className="flex-1 p-2 space-y-1">
+        {navItems.map((item) => (
+          <NavLink key={item.href} {...item} />
+        ))}
+      </nav>
 
-        {selectedTenant && (
-          <div className="px-4 py-2 border-b border-border text-xs text-text-muted">
-            Tenant: <span className="text-text font-medium">{selectedTenant.name}</span>
-          </div>
-        )}
+      <Separator />
 
-        <nav className="flex-1 p-2 space-y-1">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
-            return (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  setMobileOpen(false);
-                  router.push(item.href);
-                }}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors",
-                  isActive
-                    ? "bg-accent/10 text-accent"
-                    : "text-text-muted hover:bg-input hover:text-text"
-                )}
-              >
-                <item.icon size={18} />
-                {item.label}
-              </a>
-            );
-          })}
-        </nav>
+      <div className="p-2">
+        <Button
+          variant="ghost"
+          className="w-full justify-start gap-3 text-sm h-10 text-muted-foreground"
+          onClick={handleLogout}
+        >
+          <LogOut size={18} />
+          Logout
+        </Button>
+      </div>
+    </>
+  );
 
-        <div className="p-2 border-t border-border">
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-text-muted hover:bg-input hover:text-text w-full transition-colors"
-          >
-            <LogOut size={18} />
-            Logout
-          </button>
-        </div>
+  return (
+    <>
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetTrigger className="fixed top-3 left-3 z-40 lg:hidden">
+          <Button variant="outline" size="icon" className="h-9 w-9">
+            <Menu size={18} />
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="w-60 p-0 bg-sidebar border-r border-border">
+          <NavContent />
+        </SheetContent>
+      </Sheet>
+
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-60 lg:flex-col bg-sidebar border-r border-border">
+        <NavContent />
       </aside>
     </>
   );

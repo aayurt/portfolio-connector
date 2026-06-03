@@ -4,13 +4,24 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/store";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import type { Tenant } from "@/lib/types";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [tenants, setTenants] = useState<Tenant[]>([]);
-  const [selectedTenant, setSelectedTenant] = useState<string>("");
+  const [selectedTenantId, setSelectedTenantId] = useState("");
   const [loading, setLoading] = useState(false);
   const { setUser, setToken, setSelectedTenant: setStoreTenant } = useAuthStore();
   const router = useRouter();
@@ -21,11 +32,13 @@ export default function LoginPage() {
       .then((data) => {
         setTenants(data.docs || []);
         if (data.docs?.length === 1) {
-          setSelectedTenant(data.docs[0].slug);
+          setSelectedTenantId(String(data.docs[0].id));
         }
       })
       .catch(() => {});
   }, []);
+
+  const selectedTenant = tenants.find((t) => String(t.id) === selectedTenantId);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,7 +51,7 @@ export default function LoginPage() {
         body: JSON.stringify({
           email,
           password,
-          tenantSlug: selectedTenant || undefined,
+          tenantSlug: selectedTenant?.slug || undefined,
         }),
       });
 
@@ -50,9 +63,7 @@ export default function LoginPage() {
       const data = await res.json();
       setUser(data.user);
       setToken("authenticated");
-
-      const tenant = tenants.find((t) => t.slug === selectedTenant);
-      if (tenant) setStoreTenant(tenant);
+      if (selectedTenant) setStoreTenant(selectedTenant);
 
       router.push("/");
     } catch {
@@ -64,64 +75,61 @@ export default function LoginPage() {
 
   return (
     <div className="flex items-center justify-center min-h-[80vh]">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="text-center space-y-2">
-          <h1 className="text-xl font-semibold">Admin Connector</h1>
-          <p className="text-sm text-text-muted">Sign in to manage your content</p>
-        </div>
+      <Card className="w-full max-w-sm">
+        <CardHeader className="text-center">
+          <CardTitle>Admin Connector</CardTitle>
+          <CardDescription>Sign in to manage your content</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {tenants.length > 0 && (
+              <div className="space-y-2">
+                <Label>Tenant</Label>
+                <Select value={selectedTenantId} onValueChange={(v) => v && setSelectedTenantId(v)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select tenant..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {tenants.map((t) => (
+                      <SelectItem key={t.id} value={String(t.id)}>
+                        {t.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {tenants.length > 0 && (
-            <div className="space-y-1.5">
-              <label className="text-xs text-text-muted">Tenant</label>
-              <select
-                value={selectedTenant}
-                onChange={(e) => setSelectedTenant(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-input border border-border text-sm focus:outline-none focus:border-accent"
-              >
-                <option value="">Select tenant...</option>
-                {tenants.map((t) => (
-                  <option key={t.id} value={t.slug}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                required
+              />
             </div>
-          )}
 
-          <div className="space-y-1.5">
-            <label className="text-xs text-text-muted">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-input border border-border text-sm focus:outline-none focus:border-accent"
-              placeholder="you@example.com"
-              required
-            />
-          </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+              />
+            </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs text-text-muted">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-input border border-border text-sm focus:outline-none focus:border-accent"
-              placeholder="••••••••"
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2 rounded-lg bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors disabled:opacity-50"
-          >
-            {loading ? "Signing in..." : "Sign in"}
-          </button>
-        </form>
-      </div>
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? "Signing in..." : "Sign in"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }

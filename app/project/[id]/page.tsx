@@ -6,6 +6,16 @@ import { useAuthStore } from "@/lib/store";
 import { LexicalEditor } from "@/components/editor/LexicalEditor";
 import { toast } from "sonner";
 import { Save, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { Project } from "@/lib/types";
 
 export default function ProjectEditor() {
@@ -96,11 +106,11 @@ export default function ProjectEditor() {
 
   if (loading) {
     return (
-      <div className="space-y-4">
-        <div className="h-10 w-48 rounded-lg bg-card border border-border animate-pulse" />
-        <div className="h-12 rounded-xl bg-card border border-border animate-pulse" />
-        <div className="h-48 rounded-xl bg-card border border-border animate-pulse" />
-        <div className="h-96 rounded-xl bg-card border border-border animate-pulse" />
+      <div className="space-y-4 max-w-3xl mx-auto">
+        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-96 w-full" />
       </div>
     );
   }
@@ -108,32 +118,26 @@ export default function ProjectEditor() {
   return (
     <div className="max-w-3xl mx-auto space-y-4">
       <div className="flex items-center justify-between">
-        <button
-          onClick={() => router.push("/project")}
-          className="flex items-center gap-2 text-sm text-text-muted hover:text-text transition-colors"
-        >
-          <ArrowLeft size={16} />
+        <Button variant="ghost" size="sm" onClick={() => router.push("/project")}>
+          <ArrowLeft size={16} className="mr-2" />
           Back to projects
-        </button>
+        </Button>
 
         <div className="flex items-center gap-3">
-          <select
-            value={status}
-            onChange={(e) => setStatus(e.target.value as "draft" | "published")}
-            className="px-3 py-1.5 rounded-lg bg-input border border-border text-sm focus:outline-none focus:border-accent"
-          >
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-          </select>
+          <Select value={status} onValueChange={(v) => v && setStatus(v as "draft" | "published")}>
+            <SelectTrigger className="w-28 h-9">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="published">Published</SelectItem>
+            </SelectContent>
+          </Select>
 
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-accent text-white text-sm hover:bg-accent-hover transition-colors disabled:opacity-50"
-          >
-            <Save size={16} />
+          <Button onClick={handleSave} disabled={saving} size="sm">
+            <Save size={16} className="mr-2" />
             {saving ? "Saving..." : "Save"}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -143,19 +147,18 @@ export default function ProjectEditor() {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Project title..."
-          className="w-full px-0 py-2 bg-transparent text-2xl font-bold border-none outline-none placeholder:text-text-muted/50"
+          className="w-full px-0 py-2 bg-transparent text-2xl font-bold border-none outline-none placeholder:text-muted-foreground/50"
         />
-        <input
-          type="text"
+        <Input
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
           placeholder="slug-url"
-          className="w-full px-0 py-1 bg-transparent text-sm text-text-muted border-none outline-none placeholder:text-text-muted/30"
+          className="border-none bg-transparent px-0 text-sm text-muted-foreground placeholder:text-muted-foreground/30"
         />
       </div>
 
       <div className="space-y-2">
-        <label className="text-xs text-text-muted font-medium">Description</label>
+        <label className="text-xs text-muted-foreground font-medium">Description</label>
         <LexicalEditor
           key={`desc-${String(params.id)}`}
           initialContent={descriptionJson}
@@ -165,7 +168,7 @@ export default function ProjectEditor() {
       </div>
 
       <div className="space-y-2">
-        <label className="text-xs text-text-muted font-medium">Content</label>
+        <label className="text-xs text-muted-foreground font-medium">Content</label>
         <LexicalEditor
           key={`content-${String(params.id)}`}
           initialContent={contentJson}

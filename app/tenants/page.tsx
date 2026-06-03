@@ -4,6 +4,11 @@ import { useEffect, useState } from "react";
 import { useAuthStore } from "@/lib/store";
 import { toast } from "sonner";
 import { Plus, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { Tenant } from "@/lib/types";
 
 export default function TenantsPage() {
@@ -51,7 +56,7 @@ export default function TenantsPage() {
     return (
       <div className="space-y-3">
         {[1, 2].map((i) => (
-          <div key={i} className="h-16 rounded-xl bg-card border border-border animate-pulse" />
+          <Skeleton key={i} className="h-16 rounded-xl" />
         ))}
       </div>
     );
@@ -62,57 +67,59 @@ export default function TenantsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-lg font-semibold">Tenants</h1>
-          <p className="text-sm text-text-muted">{tenants.length} tenants</p>
+          <p className="text-sm text-muted-foreground">{tenants.length} tenants</p>
         </div>
-        <button
-          onClick={() => setShowNew(!showNew)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent text-white text-sm hover:bg-accent-hover transition-colors"
-        >
-          <Plus size={16} />
+        <Button onClick={() => setShowNew(!showNew)}>
+          <Plus size={16} className="mr-2" />
           New Tenant
-        </button>
+        </Button>
       </div>
 
       {showNew && (
-        <div className="p-4 rounded-xl bg-card border border-border space-y-3">
-          <input
-            type="text"
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            placeholder="Tenant name"
-            className="w-full px-3 py-2 rounded-lg bg-input border border-border text-sm focus:outline-none focus:border-accent"
-          />
-          <input
-            type="text"
-            value={newSlug}
-            onChange={(e) => setNewSlug(e.target.value)}
-            placeholder="tenant-slug"
-            className="w-full px-3 py-2 rounded-lg bg-input border border-border text-sm focus:outline-none focus:border-accent"
-          />
-          <button
-            onClick={handleCreate}
-            className="px-4 py-2 rounded-lg bg-accent text-white text-sm hover:bg-accent-hover transition-colors"
-          >
-            Create
-          </button>
-        </div>
+        <Card>
+          <CardContent className="p-4 space-y-3">
+            <div className="space-y-1">
+              <Label htmlFor="name">Name</Label>
+              <Input
+                id="name"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="Tenant name"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="slug">Slug</Label>
+              <Input
+                id="slug"
+                value={newSlug}
+                onChange={(e) => setNewSlug(e.target.value)}
+                placeholder="tenant-slug"
+              />
+            </div>
+            <Button onClick={handleCreate}>Create</Button>
+          </CardContent>
+        </Card>
       )}
 
       <div className="space-y-2">
         {tenants.map((tenant) => (
-          <button
+          <Card
             key={tenant.id}
+            className={`cursor-pointer transition-colors hover:border-primary/30 ${
+              selectedTenant?.id === tenant.id ? "border-primary" : ""
+            }`}
             onClick={() => setSelectedTenant(tenant)}
-            className="w-full flex items-center gap-4 p-4 rounded-xl bg-card border border-border hover:border-accent/30 transition-colors text-left"
           >
-            <div className="flex-1">
-              <div className="font-medium text-sm">{tenant.name}</div>
-              <div className="text-xs text-text-muted mt-0.5">/{tenant.slug}</div>
-            </div>
-            {selectedTenant?.id === tenant.id && (
-              <Check size={16} className="text-accent shrink-0" />
-            )}
-          </button>
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="flex-1">
+                <div className="font-medium text-sm">{tenant.name}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">/{tenant.slug}</div>
+              </div>
+              {selectedTenant?.id === tenant.id && (
+                <Check size={16} className="text-primary shrink-0" />
+              )}
+            </CardContent>
+          </Card>
         ))}
       </div>
     </div>

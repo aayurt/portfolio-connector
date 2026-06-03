@@ -6,7 +6,16 @@ import { useAuthStore } from "@/lib/store";
 import { LexicalEditor } from "@/components/editor/LexicalEditor";
 import { toast } from "sonner";
 import { Save, ArrowLeft } from "lucide-react";
-import type { Post } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function BlogEditor() {
   const params = useParams();
@@ -19,20 +28,18 @@ export default function BlogEditor() {
   const [slug, setSlug] = useState("");
   const [status, setStatus] = useState<"draft" | "published">("draft");
   const [editorJson, setEditorJson] = useState<any>(null);
-  const [post, setPost] = useState<Post | null>(null);
 
   useEffect(() => {
     if (isNew) return;
     const fetchPost = async () => {
-      const params2 = selectedTenant ? `?tenant=${selectedTenant.slug}` : "";
-      const res = await fetch(`/api/posts/${params.id}${params2}`);
+      const p = selectedTenant ? `?tenant=${selectedTenant.slug}` : "";
+      const res = await fetch(`/api/posts/${params.id}${p}`);
       if (!res.ok) {
         toast.error("Post not found");
         router.push("/blog");
         return;
       }
       const data = await res.json();
-      setPost(data);
       setTitle(data.title || "");
       setSlug(data.slug || "");
       setStatus(data.status || "draft");
@@ -60,11 +67,11 @@ export default function BlogEditor() {
       status,
     };
 
-    const params2 = selectedTenant ? `?tenant=${selectedTenant.slug}` : "";
+    const p = selectedTenant ? `?tenant=${selectedTenant.slug}` : "";
 
     try {
       if (isNew) {
-        const res = await fetch(`/api/posts${params2}`, {
+        const res = await fetch(`/api/posts${p}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -74,7 +81,7 @@ export default function BlogEditor() {
         toast.success("Post created");
         router.push(`/blog/${newPost.id}`);
       } else {
-        const res = await fetch(`/api/posts/${params.id}${params2}`, {
+        const res = await fetch(`/api/posts/${params.id}${p}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -91,10 +98,10 @@ export default function BlogEditor() {
 
   if (loading) {
     return (
-      <div className="space-y-4">
-        <div className="h-10 w-48 rounded-lg bg-card border border-border animate-pulse" />
-        <div className="h-12 rounded-xl bg-card border border-border animate-pulse" />
-        <div className="h-96 rounded-xl bg-card border border-border animate-pulse" />
+      <div className="space-y-4 max-w-3xl mx-auto">
+        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-96 w-full" />
       </div>
     );
   }
@@ -102,32 +109,26 @@ export default function BlogEditor() {
   return (
     <div className="max-w-3xl mx-auto space-y-4">
       <div className="flex items-center justify-between">
-        <button
-          onClick={() => router.push("/blog")}
-          className="flex items-center gap-2 text-sm text-text-muted hover:text-text transition-colors"
-        >
-          <ArrowLeft size={16} />
+        <Button variant="ghost" size="sm" onClick={() => router.push("/blog")}>
+          <ArrowLeft size={16} className="mr-2" />
           Back to posts
-        </button>
+        </Button>
 
         <div className="flex items-center gap-3">
-          <select
-            value={status}
-            onChange={(e) => setStatus(e.target.value as "draft" | "published")}
-            className="px-3 py-1.5 rounded-lg bg-input border border-border text-sm focus:outline-none focus:border-accent"
-          >
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-          </select>
+          <Select value={status} onValueChange={(v) => v && setStatus(v as "draft" | "published")}>
+            <SelectTrigger className="w-28 h-9">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="published">Published</SelectItem>
+            </SelectContent>
+          </Select>
 
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-accent text-white text-sm hover:bg-accent-hover transition-colors disabled:opacity-50"
-          >
-            <Save size={16} />
+          <Button onClick={handleSave} disabled={saving} size="sm">
+            <Save size={16} className="mr-2" />
             {saving ? "Saving..." : "Save"}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -137,14 +138,13 @@ export default function BlogEditor() {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Post title..."
-          className="w-full px-0 py-2 bg-transparent text-2xl font-bold border-none outline-none placeholder:text-text-muted/50"
+          className="w-full px-0 py-2 bg-transparent text-2xl font-bold border-none outline-none placeholder:text-muted-foreground/50"
         />
-        <input
-          type="text"
+        <Input
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
           placeholder="slug-url"
-          className="w-full px-0 py-1 bg-transparent text-sm text-text-muted border-none outline-none placeholder:text-text-muted/30"
+          className="border-none bg-transparent px-0 text-sm text-muted-foreground placeholder:text-muted-foreground/30"
         />
       </div>
 
